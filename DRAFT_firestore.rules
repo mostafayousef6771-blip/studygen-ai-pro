@@ -1,0 +1,185 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net: Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definitions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper functions for data access
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprints
+    function isValidExplanation(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.generatedText is string && data.generatedText.size() <= 50000;
+    }
+
+    function isValidChat(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.messages is list && data.messages.size() <= 1000;
+    }
+
+    function isValidSummary(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.summaryText is string && data.summaryText.size() <= 100000;
+    }
+
+    function isValidQuiz(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.questions is list && data.questions.size() <= 100;
+    }
+
+    function isValidFlashcards(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.cards is list && data.cards.size() <= 500;
+    }
+
+    function isValidStudyPlan(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.topic is string && data.topic.size() <= 500
+        && data.schedule is list && data.schedule.size() <= 100;
+    }
+
+    function isValidDocument(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 500;
+    }
+
+    function isValidActivity(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.type is string && data.type.size() <= 50;
+    }
+
+    function isValidKnowledgeNode(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500;
+    }
+
+    function isValidSettings(data) {
+      return data.userId is string && data.userId.size() <= 128
+        && data.theme is string && (data.theme == 'light' || data.theme == 'dark')
+        && data.language is string && (data.language == 'en' || data.language == 'ar');
+    }
+
+    // Match blocks for all collections
+    match /users/{userId} {
+      // Direct access is denied; subcollections must be matched explicitly.
+      allow read, write: if false;
+
+      // 1. Settings Collection
+      match /settings/custom {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidSettings(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      // 2. Explanations subcollection
+      match /explanations/{explanationId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(explanationId) && isValidExplanation(incoming());
+        allow update: if isOwner(userId) && isValidId(explanationId) && isValidExplanation(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 3. Chats subcollection
+      match /chats/{chatId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming());
+        allow update: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 4. Summaries subcollection
+      match /summaries/{summaryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(summaryId) && isValidSummary(incoming());
+        allow update: if isOwner(userId) && isValidId(summaryId) && isValidSummary(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 5. Quizzes subcollection
+      match /quizzes/{quizId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(quizId) && isValidQuiz(incoming());
+        allow update: if isOwner(userId) && isValidId(quizId) && isValidQuiz(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 6. Flashcards subcollection
+      match /flashcards/{deckId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(deckId) && isValidFlashcards(incoming());
+        allow update: if isOwner(userId) && isValidId(deckId) && isValidFlashcards(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 7. Study Plans subcollection
+      match /studyPlans/{planId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(planId) && isValidStudyPlan(incoming());
+        allow update: if isOwner(userId) && isValidId(planId) && isValidStudyPlan(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 8. Documents subcollection
+      match /documents/{documentId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(documentId) && isValidDocument(incoming());
+        allow update: if isOwner(userId) && isValidId(documentId) && isValidDocument(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 9. Activities subcollection
+      match /activities/{activityId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(activityId) && isValidActivity(incoming());
+        allow update: if isOwner(userId) && isValidId(activityId) && isValidActivity(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+
+      // 10. Knowledge Nodes subcollection
+      match /knowledgeNodes/{nodeId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(nodeId) && isValidKnowledgeNode(incoming());
+        allow update: if isOwner(userId) && isValidId(nodeId) && isValidKnowledgeNode(incoming())
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

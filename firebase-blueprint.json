@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "ExplanationItem": {
+      "title": "ExplanationItem",
+      "description": "Represents an AI explanation session of a document section",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "documentId": { "type": "string" },
+        "targetSection": { "type": "string" },
+        "promptVersion": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "language": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "generatedText": { "type": "string" },
+        "explanationMode": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "targetSection", "createdAt", "generatedText", "title"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Represents an interactive study chat session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "description": "List of chat messages"
+        },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "attachedDocIds": { "type": "array" },
+        "pinnedDocIds": { "type": "array" },
+        "activeDocId": { "type": "string" }
+      },
+      "required": ["id", "title", "messages", "createdAt", "updatedAt", "pinned", "archived"]
+    },
+    "SummaryItem": {
+      "title": "SummaryItem",
+      "description": "Represents an AI-generated document summary",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "documentId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "summaryText": { "type": "string" },
+        "summaryType": { "type": "string" },
+        "language": { "type": "string" },
+        "length": { "type": "string", "enum": ["short", "medium", "detailed", "long"] },
+        "promptVersion": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "sourceText", "summaryText", "summaryType", "language", "length", "createdAt", "updatedAt"]
+    },
+    "QuizItem": {
+      "title": "QuizItem",
+      "description": "Represents an assessment quiz with multiple questions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "questions": { "type": "array" },
+        "score": { "type": "object" },
+        "documentId": { "type": "string" },
+        "assessmentType": { "type": "string" },
+        "assessmentMode": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "timeSpent": { "type": "number" },
+        "weakTopics": { "type": "array" },
+        "strongTopics": { "type": "array" },
+        "studyRecommendations": { "type": "array" },
+        "suggestedNextAction": { "type": "string" }
+      },
+      "required": ["id", "title", "sourceText", "questions", "createdAt"]
+    },
+    "FlashcardDeck": {
+      "title": "FlashcardDeck",
+      "description": "Represents a flashcard deck for study active recall",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "documentId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "cards": { "type": "array" },
+        "cardCount": { "type": "number" },
+        "progress": { "type": "number" },
+        "averageMastery": { "type": "number" },
+        "lastReviewDate": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "sourceText", "cards", "cardCount", "progress", "averageMastery", "createdAt"]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "Represents a structured personalized study plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "topic": { "type": "string" },
+        "timeline": { "type": "string" },
+        "hoursPerDay": { "type": "string" },
+        "schedule": { "type": "array" },
+        "tips": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "title": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "goal": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "documents": { "type": "array" },
+        "tasks": { "type": "array" },
+        "estimatedHours": { "type": "number" },
+        "progress": { "type": "number" },
+        "completionPercentage": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "topic", "timeline", "hoursPerDay", "schedule", "tips", "createdAt"]
+    },
+    "DocumentItem": {
+      "title": "DocumentItem",
+      "description": "Represents a user-uploaded study document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "size": { "type": "string" },
+        "uploadedAt": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "content": { "type": "string" },
+        "fileType": { "type": "string" },
+        "extractedText": { "type": "string" },
+        "sections": { "type": "array" },
+        "paragraphCount": { "type": "number" },
+        "wordCount": { "type": "number" },
+        "characterCount": { "type": "number" },
+        "estimatedReadingTime": { "type": "number" },
+        "processingStatus": { "type": "string", "enum": ["queued", "processing", "completed", "failed"] },
+        "errorMessage": { "type": "string" }
+      },
+      "required": ["id", "name", "size", "uploadedAt"]
+    },
+    "ActivityItem": {
+      "title": "ActivityItem",
+      "description": "Represents an action performed by the user logged in activity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["upload", "chat", "summary", "quiz", "flashcard", "studyplan"] },
+        "title": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "type", "title", "timestamp"]
+    },
+    "KnowledgeNode": {
+      "title": "KnowledgeNode",
+      "description": "Represents a node in the semantic knowledge graph",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "documentId": { "type": "string" },
+        "sectionId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "keywords": { "type": "array" },
+        "tags": { "type": "array" },
+        "difficulty": { "type": "string" },
+        "relatedNodeIds": { "type": "array" },
+        "sourceType": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "documentId", "title", "summary", "keywords", "tags", "difficulty", "relatedNodeIds", "sourceType", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Represents global user preferences, bookmark collections and UI view settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string" },
+        "theme": { "type": "string" },
+        "kbCollections": { "type": "array" },
+        "kbNodeCollections": { "type": "object" },
+        "activeChatSessionId": { "type": "string" },
+        "activeView": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "language", "theme", "kbCollections", "kbNodeCollections", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/explanations/{explanationId}": {
+      "schema": "ExplanationItem",
+      "description": "User explained documents/sections history"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "User specific interactive study chat sessions"
+    },
+    "/users/{userId}/summaries/{summaryId}": {
+      "schema": "SummaryItem",
+      "description": "User specific compiled summaries"
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": "QuizItem",
+      "description": "User scored and attempted quizzes"
+    },
+    "/users/{userId}/flashcards/{deckId}": {
+      "schema": "FlashcardDeck",
+      "description": "User custom flashcards decks for spaced repetition"
+    },
+    "/users/{userId}/studyPlans/{planId}": {
+      "schema": "StudyPlan",
+      "description": "User custom adaptive schedules and study plans"
+    },
+    "/users/{userId}/documents/{documentId}": {
+      "schema": "DocumentItem",
+      "description": "User processed documents and course materials"
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": "ActivityItem",
+      "description": "User historical app activities logs"
+    },
+    "/users/{userId}/knowledgeNodes/{nodeId}": {
+      "schema": "KnowledgeNode",
+      "description": "User dynamic knowledge graph semantic notes"
+    },
+    "/users/{userId}/settings/custom": {
+      "schema": "UserSettings",
+      "description": "User personalized settings and folder/collection structures"
+    }
+  }
+}
